@@ -242,10 +242,11 @@ public class ClientAndServerSslTest {
 
         assertEquals(200, response.getStatusCode());
         assertTrue(clientConnection.getTlsSessionId().length > 0);
-        assertTrue(server.getLatestConnectionContext().isSsl());
-        assertNotNull(server.getLatestConnectionContext().getNegotiatedTlsProtocol());
-        assertTrue(server.getLatestConnectionContext().getNegotiatedCipher().length() > 0);
-        assertTrue(server.getLatestConnectionContext().getTlsSessionId().length > 0);
+        ConnectionContext context = server.getLatestConnectionContext();
+        assertTrue(context.isSsl());
+        assertNotNull(context.getNegotiatedTlsProtocol());
+        assertTrue(context.getNegotiatedCipher().length() > 0);
+        assertTrue(context.getTlsSessionId().length > 0);
     }
 
     @Test
@@ -257,34 +258,39 @@ public class ClientAndServerSslTest {
 
         clientConnection.close();
         clientConnection = new HttpClientConnection("127.0.0.1", server.getSslPort());
+        // this functionality changed in later versions of Java to TLS 1.3
+        clientConnection.setTlsProtocol(TlsVersion.TLSv12);
 
         clientConnection.startHandshake(sniName);
         HttpResponse response = clientConnection.send(headers, requestBody);
 
         assertEquals(200, response.getStatusCode());
         assertTrue(clientConnection.getTlsSessionId().length > 0);
-        assertTrue(server.getLatestConnectionContext().isSsl());
-        assertNotNull(server.getLatestConnectionContext().getNegotiatedTlsProtocol());
-        assertTrue(server.getLatestConnectionContext().getNegotiatedCipher().length() > 0);
-        assertTrue(server.getLatestConnectionContext().getTlsSessionId().length > 0);
-        assertFalse(server.getLatestConnectionContext().getRequestedTlsSessionId().length > 0);
-        byte[] tlsSessionId = server.getLatestConnectionContext().getTlsSessionId();
+        ConnectionContext context = server.getLatestConnectionContext();
+        assertTrue(context.isSsl());
+        assertNotNull(context.getNegotiatedTlsProtocol());
+        assertTrue(context.getNegotiatedCipher().length() > 0);
+        assertTrue(context.getTlsSessionId().length > 0);
+        assertFalse(context.getRequestedTlsSessionId().length > 0);
+        byte[] tlsSessionId = context.getTlsSessionId();
 
         clientConnection.close();
         clientConnection = new HttpClientConnection("127.0.0.1", server.getSslPort());
+        clientConnection.setTlsProtocol(TlsVersion.TLSv12);
 
         clientConnection.startHandshake(sniName);
         response = clientConnection.send(headers, requestBody);
 
         assertEquals(200, response.getStatusCode());
         assertTrue(clientConnection.getTlsSessionId().length > 0);
-        assertTrue(server.getLatestConnectionContext().isSsl());
-        assertNotNull(server.getLatestConnectionContext().getNegotiatedTlsProtocol());
-        assertTrue(server.getLatestConnectionContext().getNegotiatedCipher().length() > 0);
-        assertTrue(server.getLatestConnectionContext().getTlsSessionId().length > 0);
-        assertTrue(server.getLatestConnectionContext().getRequestedTlsSessionId().length > 0);
-        assertArrayEquals(tlsSessionId, server.getLatestConnectionContext().getRequestedTlsSessionId());
-        assertArrayEquals(tlsSessionId, server.getLatestConnectionContext().getTlsSessionId());
+        context = server.getLatestConnectionContext();
+        assertTrue(context.isSsl());
+        assertNotNull(context.getNegotiatedTlsProtocol());
+        assertTrue(context.getNegotiatedCipher().length() > 0);
+        assertTrue(context.getTlsSessionId().length > 0);
+        assertTrue(context.getRequestedTlsSessionId().length > 0);
+        assertArrayEquals(tlsSessionId, context.getRequestedTlsSessionId());
+        assertArrayEquals(tlsSessionId, context.getTlsSessionId());
     }
 
     @Test
@@ -296,6 +302,7 @@ public class ClientAndServerSslTest {
 
         clientConnection.close();
         clientConnection = new HttpClientConnection("127.0.0.1", server.getSslPort());
+        clientConnection.setTlsProtocol(TlsVersion.TLSv12);
 
         clientConnection.startHandshake(sniName);
         HttpResponse response = clientConnection.send(headers, requestBody);
@@ -307,6 +314,7 @@ public class ClientAndServerSslTest {
         clientConnection.close();
         HttpClientConnection.clearSslContexts();
         clientConnection = new HttpClientConnection("127.0.0.1", server.getSslPort());
+        clientConnection.setTlsProtocol(TlsVersion.TLSv12);
 
         clientConnection.startHandshake(sniName);
         response = clientConnection.send(headers, requestBody);
@@ -325,6 +333,7 @@ public class ClientAndServerSslTest {
 
         clientConnection.close();
         clientConnection = new HttpClientConnection("127.0.0.1", server.getSslPort());
+        clientConnection.setTlsProtocol(TlsVersion.TLSv12);
 
         clientConnection.startHandshake("www.mimecast.com");
         HttpResponse response = clientConnection.send(headers, requestBody);
@@ -335,6 +344,7 @@ public class ClientAndServerSslTest {
 
         clientConnection.close();
         clientConnection = new HttpClientConnection("127.0.0.1", server.getSslPort());
+        clientConnection.setTlsProtocol(TlsVersion.TLSv12);
 
         clientConnection.startHandshake("www.cisco.com");
         response = clientConnection.send(headers, requestBody);

@@ -44,6 +44,7 @@ public class HttpClientConnection implements Closeable {
     private TlsVersion negotiatedTlsProtocol;
     private String negotiatedCipher;
     private byte[] tlsSessionId;
+    private boolean sslSessionValid;
     private int timeoutMs = 0;
     private int connectTimeoutMs = 0;
     private boolean tcpNoDelay;
@@ -482,6 +483,7 @@ public class HttpClientConnection implements Closeable {
         negotiatedTlsProtocol = TlsVersion.fromJdkString(session.getProtocol());
         negotiatedCipher = session.getCipherSuite();
         tlsSessionId = session.getId();
+        sslSessionValid = session.isValid();
         if (checkHostname) {
             HostnameChecker hostnameChecker = new HostnameChecker();
             if (!hostnameChecker.check(hostname, getTlsCertificates()[0])) {
@@ -503,6 +505,7 @@ public class HttpClientConnection implements Closeable {
         negotiatedTlsProtocol = null;
         negotiatedCipher = null;
         tlsSessionId = null;
+        sslSessionValid = false;
     }
 
     /**
@@ -545,6 +548,10 @@ public class HttpClientConnection implements Closeable {
      */
     public byte[] getTlsSessionId() {
         return tlsSessionId;
+    }
+
+    public boolean isSslSessionValid() {
+        return sslSessionValid;
     }
 
     /**

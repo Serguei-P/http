@@ -31,6 +31,7 @@ public class ConnectionContext {
     private final X509Certificate[] tlsCertificates;
     private final byte[] requestedTlsSessionId;
     private final byte[] tlsSessionId;
+    private final boolean tlsSessionValid;
 
     private CloseAction closeAction = CloseAction.NONE;
 
@@ -44,6 +45,7 @@ public class ConnectionContext {
             this.negotiatedTlsProtocol = TlsVersion.fromJdkString(sslSession.getProtocol());
             this.negotiatedCipher = sslSession.getCipherSuite();
             this.tlsSessionId = sslSession.getId();
+            this.tlsSessionValid = sslSession.isValid();
             if (clientHello != null) {
                 this.sni = clientHello.getSniHostName();
                 this.requestedTlsSessionId = clientHello.getSessionId();
@@ -73,6 +75,7 @@ public class ConnectionContext {
             this.sni = null;
             this.tlsCertificates = null;
             this.tlsSessionId = null;
+            this.tlsSessionValid = false;
             this.requestedTlsSessionId = null;
         }
     }
@@ -128,6 +131,13 @@ public class ConnectionContext {
      */
     public byte[] getTlsSessionId() {
         return tlsSessionId;
+    }
+
+    /**
+     * @return if TLS connection established, it returns if TLS session is valid
+     */
+    public boolean isTlsSessionValid() {
+        return tlsSessionValid;
     }
 
     /**
